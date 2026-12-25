@@ -1,4 +1,4 @@
-const team = [['Yash Raj Tiwari','Computer Vision Lead'], ['Krit Giri', 'Frontend Lead'], ['Satyam Shaw', 'Camera Pipeline Lead'], ['Tejas','Sensors & Scoring Lead']]
+const team = [['Yash Raj Tiwari','Computer Vision Lead'], ['Satyam Shaw', 'Camera Pipeline Lead'], ['Tejas','Sensors & Scoring Lead'], ['Krit Giri', 'Frontend Lead']]
 const manage = [['Utsav Jha', 'Design & Growth Manager'] ,['Toufick', 'Human Resources(HR)']]
 export default function About() {
   return (
