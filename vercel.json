@@ -1,0 +1,18 @@
+{
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Link", "value": "<https://fischer-labs.vercel.app/>; rel=\"canonical\"" },
+        { "key": "X-Robots-Tag", "value": "index, follow" }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        { "key": "Link", "value": "<https://fischer-labs.vercel.app/>; rel=\"canonical\"" },
+        { "key": "X-Robots-Tag", "value": "index, follow" }
+      ]
+    }
+  ]
+}

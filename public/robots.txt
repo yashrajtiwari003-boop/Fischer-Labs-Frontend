@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fischer-labs.vercel.app/sitemap.xml

@@ -10,4 +10,6 @@ import './styles/hero.css'
 import './styles/animations.css'
 import './styles/responsive.css'
 import './styles/sections.css'
+import { applySeo } from './lib/seo'
+applySeo()
 createRoot(document.getElementById('root')).render(<App />)
