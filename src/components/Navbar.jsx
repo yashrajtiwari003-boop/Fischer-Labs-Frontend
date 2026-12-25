@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Menu, X } from 'lucide-react'
-import HeroLogo from './HeroLogo'
 const links = ['Home', 'Products', 'Benchmarks', 'Research', 'About', 'Contact']
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -16,7 +15,7 @@ export default function Navbar() {
   }, [])
   return (
     <header className="nav">
-      <a className="brand" href="#home"><HeroLogo mini /><span>FISCHER <b>LABS</b></span></a>
+      <a className="brand" href="#home"><img className="brand-logo" src={`${import.meta.env.BASE_URL}assets/fischer-labs-header-logo.png`} alt="Fischer Labs" width="763" height="159" /></a>
       <nav id="menu" className={open ? 'open' : ''}>
         {links.map(l => <a key={l} href={`#${l.toLowerCase()}`} aria-current={active === l.toLowerCase() ? 'location' : undefined} onClick={() => setOpen(false)}>{l}</a>)}
       </nav>

@@ -3,6 +3,7 @@
 .nav{height:76px;font-size:16px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
 .nav .brand,.nav .explore,.nav .burger{position:static}
 .brand{font-size:15px;height:auto;gap:8px}.brand::after{display:none}
+.brand-logo{height:38px}
 .mini{width:46px;height:36px}
 .explore{width:96px;height:40px;margin-left:auto;margin-right:12px}
 .burger{display:block}
@@ -20,4 +21,4 @@
 .features li:nth-child(n){position:static;width:auto;height:auto;padding:22px 0;border:0;border-bottom:1px solid #9cc4ff1c;gap:18px}
 .features svg{width:36px;height:36px}.features h2{font-size:16px}.features p{font-size:14px}
 }
-@media(max-width:400px){.nav{padding:0 16px}.brand{font-size:13px}.explore{margin-right:8px}}
+@media(max-width:400px){.nav{padding:0 16px}.brand{font-size:13px}.brand-logo{height:30px}.explore{margin-right:8px}}
