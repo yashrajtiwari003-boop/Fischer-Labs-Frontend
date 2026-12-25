@@ -27,6 +27,11 @@ section[id],#home{scroll-margin-top:80px}
 .sec label{display:grid;gap:6px;margin-bottom:14px;font-size:14px}
 input,textarea{font:inherit;color:#fff;background:#020812;border:1px solid var(--line);border-radius:8px;padding:12px;width:100%}
 textarea{min-height:110px}em{color:#ff8f9b;font-style:normal}
+.contact-side{display:flex;flex-direction:column;gap:24px;justify-content:space-between}
+.waitlist h3{margin-top:0}.waitlist>p{margin-bottom:16px}
+.label-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.count{font-size:12px;color:var(--muted)}.count.over{color:#ff8f9b}
+p.ok{color:#5de4ff;margin-top:12px}p.err{color:#ff8f9b;margin-top:12px}
 dialog{margin:auto;width:min(1000px,92vw);max-height:90vh;padding:28px;background:#050b18;color:#fff;border:1px solid var(--line);border-radius:18px}
 dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
 dialog[open]{animation:pop .25s ease}

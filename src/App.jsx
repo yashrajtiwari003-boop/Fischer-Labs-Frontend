@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { API_BASE } from './lib/api'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import GlowBackground from './components/GlowBackground'
@@ -9,6 +11,9 @@ import About from './components/About'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 export default function App() {
+  useEffect(() => {
+    fetch(`${API_BASE}/health`).catch(() => {})
+  }, [])
   return (
     <>
       <Navbar />

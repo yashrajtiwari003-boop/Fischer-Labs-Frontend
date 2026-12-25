@@ -1,31 +1,151 @@
 import { useState } from 'react'
-const fields = [['name', 'Your name'], ['email', 'Business email'], ['company', 'Company name (optional)'], ['message', 'Your message(500 words)']]
+import { API_BASE, extractErrorMessage, extractFieldErrors } from '../lib/api'
+
+const fields = [
+  ['name', 'Your name'],
+  ['email', 'Business email'],
+  ['company', 'Company name (optional)'],
+  ['message', 'Your message (max 500 words)'],
+]
+
+const countWords = text => {
+  const trimmed = text.trim()
+  return trimmed ? trimmed.split(/\s+/).length : 0
+}
+
+function WaitlistCard() {
+  const [email, setEmail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [ok, setOk] = useState('')
+
+  async function submit(e) {
+    e.preventDefault()
+    setError('')
+    setOk('')
+    setBusy(true)
+    try {
+      const res = await fetch(`${API_BASE}/api/waitlist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        setError(extractErrorMessage(data, 'Could not join the waitlist. Please try again.'))
+      } else {
+        setOk(data?.message || 'You have been added to the Fischer Labs early access list!')
+        setEmail('')
+      }
+    } catch {
+      setError('Could not reach the server. Please try again in a moment.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="card waitlist" onSubmit={submit} noValidate>
+      <h3>Join Early Access</h3>
+      <p>Get notified when CamScore v1.0 launches.</p>
+      <label>
+        Email address
+        <input
+          type="email"
+          name="waitlist-email"
+          placeholder="you@example.com"
+          value={email}
+          aria-invalid={!!error}
+          onChange={e => { setEmail(e.target.value); setError(''); setOk('') }}
+        />
+        {error && <em role="alert">{error}</em>}
+      </label>
+      <button className="btn" disabled={busy}>{busy ? 'Joining…' : 'Join Waitlist'}</button>
+      {ok && <p className="ok" role="status">{ok}</p>}
+    </form>
+  )
+}
+
 export default function Contact() {
   const [v, setV] = useState({ name: '', email: '', company: '', message: '' })
   const [err, setErr] = useState({})
-  const [draft, setDraft] = useState('')
-  function submit(e) {
+  const [formErr, setFormErr] = useState('')
+  const [ok, setOk] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const words = countWords(v.message)
+
+  async function submit(e) {
     e.preventDefault()
-    const x = {}
-    if (!v.name.trim()) x.name = 'Enter your name.'
-    if (!/^\S+@\S+\.\S+$/.test(v.email)) x.email = 'Enter a valid email address.'
-    if (!v.message.trim()) x.message = 'Write a message.'
-    setErr(x)
-    // Integration point: replace this mail draft with a POST to your backend.
-    if (!Object.keys(x).length) setDraft(`mailto:contact@fischerlabs.com?subject=${encodeURIComponent('Inquiry from ' + v.name)}&body=${encodeURIComponent(`${v.message}\n\n${v.name}\n${v.company}\n${v.email}`)}`)
+    setErr({})
+    setFormErr('')
+    setOk('')
+    setBusy(true)
+    const msg = v.message.trim() && v.company.trim()
+      ? `${v.message.trim()}\n\nCompany: ${v.company.trim()}`
+      : v.message
+    try {
+      const res = await fetch(`${API_BASE}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: v.name,
+          email: v.email,
+          message: msg,
+        }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        const fieldErrors = extractFieldErrors(data)
+        if (Object.keys(fieldErrors).length) {
+          setErr(fieldErrors)
+        } else {
+          setFormErr(extractErrorMessage(data, 'Failed to submit message. Please try again.'))
+        }
+      } else {
+        setOk(data?.message || 'Thank you, our team has received your message.')
+        setV({ name: '', email: '', company: '', message: '' })
+      }
+    } catch {
+      setFormErr('Could not reach the server. Please try again in a moment.')
+    } finally {
+      setBusy(false)
+    }
   }
+
   return (
     <section id="contact" className="sec">
       <h2>Get in Touch</h2><p>Let's build a smart tomorrow together.</p>
       <div className="grid two">
-        <address><p><a href="mailto:contact@fischerlabs.com">contact@fischerlabs.com</a></p><p>Kolkata, India</p></address>
+        <div className="contact-side">
+          <address><p><a href="mailto:contact@fischerlabs.com">contact@fischerlabs.com</a></p><p>Kolkata, India</p></address>
+          <WaitlistCard />
+        </div>
         <form className="card" onSubmit={submit} noValidate>
           {fields.map(([k, label]) => {
             const Tag = k === 'message' ? 'textarea' : 'input'
-            return <label key={k}>{label}<Tag type={k === 'email' ? 'email' : undefined} value={v[k]} aria-invalid={!!err[k]} onChange={e => { setV({ ...v, [k]: e.target.value }); setDraft('') }} />{err[k] && <em role="alert">{err[k]}</em>}</label>
+            return (
+              <label key={k}>
+                {k === 'message' ? <span className="label-row">{label}<span className={words > 500 ? 'count over' : 'count'}>{words} / 500 words</span></span> : label}
+                <Tag
+                  type={k === 'email' ? 'email' : undefined}
+                  name={k}
+                  value={v[k]}
+                  aria-invalid={!!err[k]}
+                  onChange={e => {
+                    setV({ ...v, [k]: e.target.value })
+                    setErr({ ...err, [k]: '' })
+                    setFormErr('')
+                    setOk('')
+                  }}
+                />
+                {err[k] && <em role="alert">{err[k]}</em>}
+              </label>
+            )
           })}
-          <button className="btn">Send message</button>
-          {draft && <p role="status">Your message is ready but not sent yet. <a href={draft}><u>Open it in your email app</u></a> to send it.</p>}
+          <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send message'}</button>
+          {formErr && <p className="err" role="alert">{formErr}</p>}
+          {ok && <p className="ok" role="status">{ok}</p>}
         </form>
       </div>
     </section>
