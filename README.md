@@ -1,6 +1,7 @@
 # Fischer Labs landing page
 
-**Live site:** https://yashrajtiwari003-boop.github.io/Fischer-Labs-Frontend/
+**Live site (Vercel):** https://fischer-labs.vercel.app
+**GitHub Pages:** https://yashrajtiwari003-boop.github.io/Fischer-Labs-Frontend/
 
 React + Vite. Requires Node 20.19+ (or 22.12+).
 
