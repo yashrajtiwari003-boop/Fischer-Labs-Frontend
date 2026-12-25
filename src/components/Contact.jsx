@@ -1,5 +1,5 @@
 import { useState } from 'react'
-const fields = [['name', 'Your name'], ['email', 'Business email'], ['company', 'Company name (optional)'], ['message', 'Your message']]
+const fields = [['name', 'Your name'], ['email', 'Business email'], ['company', 'Company name (optional)'], ['message', 'Your message(500 words)']]
 export default function Contact() {
   const [v, setV] = useState({ name: '', email: '', company: '', message: '' })
   const [err, setErr] = useState({})
