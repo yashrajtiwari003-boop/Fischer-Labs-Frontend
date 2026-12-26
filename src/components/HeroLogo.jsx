@@ -8,30 +8,99 @@ const at = t => {
   const x = RX * Math.cos(t), y = RY * Math.sin(t)
   return `translate(${CX + x * Math.cos(A) - y * Math.sin(A)} ${CY + x * Math.sin(A) + y * Math.cos(A)})`
 }
-// Exact orbit ellipse fitted to public/assets/fischer-labs-hero-logo.png (932x793).
+// Exact n=2 Fourier orbit centerline fitted to public/assets/fischer-labs-hero-logo.png (932x793).
 const IMG_W = 932, IMG_H = 793
-const HCX = 471, HCY = 378, HRX = 406, HRY = 89, HA = -16.08 * Math.PI / 180
-const COS_A = Math.cos(HA), SIN_A = Math.sin(HA)
+const FCX = [468.515, 387.377, 24.610, -0.704, 0.234]
+const FCY = [374.735, -103.349, 87.277, -4.729, -0.171]
 const ORB_SPEED = 1.05, ORB_START = -0.10
+const ORB_R = 40.08 // matches width: 8.6% (80.15px diameter) on 932px canvas
+const evalFourier = (c, t) =>
+  c[0] + c[1] * Math.cos(t) + c[2] * Math.sin(t) + c[3] * Math.cos(2 * t) + c[4] * Math.sin(2 * t)
+const ORBIT_PATH = (() => {
+  const segs = 180
+  let d = ''
+  for (let i = 0; i < segs; i++) {
+    const t = (i / segs) * Math.PI * 2
+    d += `${i === 0 ? 'M' : 'L'}${evalFourier(FCX, t).toFixed(2)} ${evalFourier(FCY, t).toFixed(2)}`
+  }
+  return d + 'Z'
+})()
+
+function RingPierceSvg({ idPrefix, svgRef, circleRef, maskCircleRef, hidden, zIndex }) {
+  const maskId = `rp-mask-${idPrefix}`
+  const gradId = `rp-grad-${idPrefix}`
+  return (
+    <svg
+      ref={svgRef}
+      className="logo-ring-pierce"
+      viewBox={`0 0 ${IMG_W} ${IMG_H}`}
+      style={{ zIndex, visibility: hidden ? 'hidden' : 'visible' }}
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id={gradId} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={ORB_R * 1.45} ref={maskCircleRef}>
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.28" />
+          <stop offset="0.34" stopColor="#ffffff" stopOpacity="0.46" />
+          <stop offset="0.56" stopColor="#ffffff" stopOpacity="0.92" />
+          <stop offset="0.76" stopColor="#ffffff" stopOpacity="1" />
+          <stop offset="0.90" stopColor="#ffffff" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#000000" stopOpacity="0" />
+        </radialGradient>
+        <mask id={maskId}>
+          <rect x="0" y="0" width={IMG_W} height={IMG_H} fill="#000" />
+          <circle ref={circleRef} cx={evalFourier(FCX, ORB_START)} cy={evalFourier(FCY, ORB_START)} r={ORB_R * 1.45} fill={`url(#${gradId})`} />
+        </mask>
+      </defs>
+      <g mask={`url(#${maskId})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d={ORBIT_PATH} stroke="#0a7cff" strokeWidth="18" opacity="0.55" style={{ filter: 'blur(5px)' }} />
+        <path d={ORBIT_PATH} stroke="#1a96ff" strokeWidth="9" />
+        <path d={ORBIT_PATH} stroke="#6ad3ff" strokeWidth="4.5" />
+        <path d={ORBIT_PATH} stroke="#e8fbff" strokeWidth="1.9" />
+      </g>
+    </svg>
+  )
+}
 
 function MainHeroLogo() {
-  const boxRef = useRef(null), backRef = useRef(null), frontRef = useRef(null)
+  const id = useId().replace(/:/g, '')
+  const boxRef = useRef(null)
+  const backRef = useRef(null), frontRef = useRef(null)
+  const backSvgRef = useRef(null), frontSvgRef = useRef(null)
+  const backMaskRef = useRef(null), frontMaskRef = useRef(null)
+  const backGradRef = useRef(null), frontGradRef = useRef(null)
   useEffect(() => {
     const box = boxRef.current, back = backRef.current, front = frontRef.current
-    if (!box || !back || !front) return
+    const bSvg = backSvgRef.current, fSvg = frontSvgRef.current
+    const bMask = backMaskRef.current, fMask = frontMaskRef.current
+    const bGrad = backGradRef.current, fGrad = frontGradRef.current
+    if (!box || !back || !front || !bSvg || !fSvg || !bMask || !fMask || !bGrad || !fGrad) return
     let w = box.clientWidth, h = box.clientHeight
     const place = t => {
-      const s = Math.sin(t), c = Math.cos(t)
-      const ox = HRX * c, oy = HRY * s
-      const px = (HCX + ox * COS_A - oy * SIN_A) / IMG_W
-      const py = (HCY + ox * SIN_A + oy * COS_A) / IMG_H
+      const s = Math.sin(t)
+      const ox = evalFourier(FCX, t)
+      const oy = evalFourier(FCY, t)
+      const px = ox / IMG_W
+      const py = oy / IMG_H
       const scale = 0.88 + 0.14 * (s + 1) * 0.5
+      const rScaled = ORB_R * scale * 1.45
       const tf = `translate3d(${(px * w).toFixed(2)}px, ${(py * h).toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`
       const inFront = s >= 0
       back.style.transform = tf
       front.style.transform = tf
       back.style.visibility = inFront ? 'hidden' : 'visible'
       front.style.visibility = inFront ? 'visible' : 'hidden'
+      // Move the ring-pierce mask circle in lockstep with the exact orb center
+      const oxs = ox.toFixed(2), oys = oy.toFixed(2), rs = rScaled.toFixed(2)
+      const targetMask = inFront ? fMask : bMask
+      const targetGrad = inFront ? fGrad : bGrad
+      targetMask.setAttribute('cx', oxs)
+      targetMask.setAttribute('cy', oys)
+      targetMask.setAttribute('r', rs)
+      targetGrad.setAttribute('cx', oxs)
+      targetGrad.setAttribute('cy', oys)
+      targetGrad.setAttribute('r', rs)
+      bSvg.style.visibility = inFront ? 'hidden' : 'visible'
+      fSvg.style.visibility = inFront ? 'visible' : 'hidden'
     }
     const ro = new ResizeObserver(entries => {
       const rect = entries[0]?.contentRect
@@ -57,6 +126,7 @@ function MainHeroLogo() {
     <div className="logo hero-logo-wrap" role="img" aria-label="Fischer Labs logo">
       <div className="logo-art float" ref={boxRef}>
         <div className="logo-orb" ref={backRef} style={{ zIndex: 0, visibility: 'hidden' }} aria-hidden="true" />
+        <RingPierceSvg idPrefix={`b-${id}`} svgRef={backSvgRef} circleRef={backMaskRef} maskCircleRef={backGradRef} hidden zIndex={0} />
         <img
           className="logo-img"
           src={`${import.meta.env.BASE_URL}assets/fischer-labs-hero-logo.png`}
@@ -66,6 +136,7 @@ function MainHeroLogo() {
           draggable="false"
         />
         <div className="logo-orb" ref={frontRef} style={{ zIndex: 2 }} aria-hidden="true" />
+        <RingPierceSvg idPrefix={`f-${id}`} svgRef={frontSvgRef} circleRef={frontMaskRef} maskCircleRef={frontGradRef} zIndex={3} />
       </div>
     </div>
   )
