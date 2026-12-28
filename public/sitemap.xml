@@ -24,6 +24,11 @@
       <image:caption>Three smartphones running CamScore by Fischer Labs showing Camera Test, home screen, and Detailed Report</image:caption>
     </image:image>
     <image:image>
+      <image:loc>https://fischer-labs.vercel.app/favicon-512x512.png</image:loc>
+      <image:title>Fischer Labs Official Brand Emblem</image:title>
+      <image:caption>Official square emblem and logo of Fischer Labs</image:caption>
+    </image:image>
+    <image:image>
       <image:loc>https://fischer-labs.vercel.app/assets/about-bg.webp</image:loc>
       <image:title>About Fischer Labs</image:title>
       <image:caption>Bobby Fischer-inspired portrait representing precision and strategy at Fischer Labs</image:caption>
