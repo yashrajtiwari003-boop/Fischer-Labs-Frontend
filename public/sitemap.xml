@@ -1,9 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
     <loc>https://fischer-labs.vercel.app/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://fischer-labs.vercel.app/assets/fischer-labs-hero-logo.png</image:loc>
+      <image:title>Fischer Labs 3D Logo</image:title>
+      <image:caption>Fischer Labs 3D chrome F logo with glowing blue orbit ring</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://fischer-labs.vercel.app/assets/fischer-labs-header-logo.png</image:loc>
+      <image:title>Fischer Labs Wordmark Logo</image:title>
+      <image:caption>Official Fischer Labs brand logo and wordmark</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://fischer-labs.vercel.app/assets/camscore-showcase.webp</image:loc>
+      <image:title>CamScore by Fischer Labs App Showcase</image:title>
+      <image:caption>Three smartphones running CamScore by Fischer Labs showing Camera Test, home screen, and Detailed Report</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://fischer-labs.vercel.app/assets/about-bg.webp</image:loc>
+      <image:title>About Fischer Labs</image:title>
+      <image:caption>Bobby Fischer-inspired portrait representing precision and strategy at Fischer Labs</image:caption>
+    </image:image>
   </url>
 </urlset>

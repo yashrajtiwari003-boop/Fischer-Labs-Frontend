@@ -130,7 +130,7 @@ function MainHeroLogo() {
         <img
           className="logo-img"
           src={`${import.meta.env.BASE_URL}assets/fischer-labs-hero-logo.png`}
-          alt=""
+          alt="Fischer Labs 3D chrome F logo with glowing blue orbit ring"
           width={IMG_W}
           height={IMG_H}
           draggable="false"

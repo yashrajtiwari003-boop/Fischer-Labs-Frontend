@@ -1,0 +1,49 @@
+# Fischer Labs
+
+> Fischer Labs is an independent technology research and precision benchmarking startup based in Kolkata, West Bengal, India, inspired by the legacy of Bobby Fischer. Its flagship product is **CamScore**, a zero-lab-equipment smartphone camera benchmarking and health-testing app.
+
+## Official Links
+- Website: https://fischer-labs.vercel.app/
+- Contact email: contact@fischerlabs.com
+- Frontend repository: https://github.com/yashrajtiwari003-boop/Fischer-Labs-Frontend
+- Backend repository: https://github.com/yashrajtiwari003-boop/Fischer-Labs-backend
+- Co-Founder LinkedIn: https://www.linkedin.com/in/yash-raj-tiwari-003feb/
+
+## Flagship Product: CamScore (v1.0.0 — Coming Soon)
+CamScore by Fischer Labs lets everyday smartphone users and second-hand phone buyers and sellers evaluate camera health directly on the live camera feed without expensive studio charts or optical rigs.
+
+Key features:
+- 60-second automated camera test
+- Real-time mathematical evaluation (zero lab equipment)
+- 9 optical parameters:
+  1. Sharpness
+  2. Color Accuracy
+  3. Low Light Performance
+  4. Dynamic Range
+  5. Noise Control
+  6. Autofocus Speed
+  7. Stability
+  8. Distortion
+  9. HDR Capability
+- Single 0–100% camera health score
+- Detailed performance reports
+- QR-based verification certificates (coming live with CamScore v1.0)
+- Early-access waitlist open at https://fischer-labs.vercel.app/#contact
+
+## Upcoming Projects
+- **Classified R&D:** Next-generation research and experimental technologies.
+- **Open Lab:** Open access to research tools and datasets.
+
+## Team
+### Founding Team
+- **Yash Raj Tiwari** — Co-Founder & Computer Vision Lead (Data Scientist, B.Sc. Honours with Research in Computer Science, University of Calcutta)
+- **Satyam Shaw** — Co-Founder & Camera Pipeline Lead
+- **Tejas** — Co-Founder & Sensors & Scoring Lead
+- **Krit Giri** — Co-Founder & Frontend Lead
+
+### Managers
+- **Utsav Jha** — Design & Growth Manager
+- **Toufick** — Human Resources (HR)
+
+## Location
+Kolkata, West Bengal, India
