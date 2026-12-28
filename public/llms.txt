@@ -4,6 +4,7 @@
 
 ## Official Links
 - Website: https://fischer-labs.vercel.app/
+- Official LinkedIn Company Page: https://www.linkedin.com/company/fischer-labs/
 - Contact email: contact@fischerlabs.com
 - Frontend repository: https://github.com/yashrajtiwari003-boop/Fischer-Labs-Frontend
 - Backend repository: https://github.com/yashrajtiwari003-boop/Fischer-Labs-backend
