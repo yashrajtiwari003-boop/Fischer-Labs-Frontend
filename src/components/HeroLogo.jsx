@@ -8,7 +8,7 @@ const at = t => {
   const x = RX * Math.cos(t), y = RY * Math.sin(t)
   return `translate(${CX + x * Math.cos(A) - y * Math.sin(A)} ${CY + x * Math.sin(A) + y * Math.cos(A)})`
 }
-// Exact n=2 Fourier orbit centerline fitted to public/assets/fischer-labs-hero-logo.png (932x793).
+// Exact n=2 Fourier orbit centerline fitted to public/assets/fischer-labs-hero-logo.png (932x793)
 const IMG_W = 932, IMG_H = 793
 const FCX = [468.515, 387.377, 24.610, -0.704, 0.234]
 const FCY = [374.735, -103.349, 87.277, -4.729, -0.171]
@@ -184,6 +184,7 @@ function MiniLogo() {
     </svg>
   )
 }
+
 
 export default function HeroLogo({ mini }) {
   return mini ? <MiniLogo /> : <MainHeroLogo />
