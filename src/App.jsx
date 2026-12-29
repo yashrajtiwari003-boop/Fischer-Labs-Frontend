@@ -3,7 +3,6 @@ import { API_BASE } from './lib/api'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import GlowBackground from './components/GlowBackground'
-import FeatureBar from './components/FeatureBar'
 import Products from './components/Products'
 import Benchmarks from './components/Benchmarks'
 import Research from './components/Research'
@@ -16,9 +15,10 @@ export default function App() {
   }, [])
   return (
     <>
+      <GlowBackground />
       <Navbar />
       <main>
-        <div className="stage" id="home"><GlowBackground /><Hero /><FeatureBar /></div>
+        <div className="stage" id="home"><Hero /></div>
         <Products /><Benchmarks /><Research /><About /><Contact />
       </main>
       <Footer />
