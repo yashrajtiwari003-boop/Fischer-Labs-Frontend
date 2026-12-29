@@ -84,7 +84,7 @@ function MainHeroLogo() {
       const scale = 0.88 + 0.14 * (s + 1) * 0.5
       const rScaled = ORB_R * scale * 1.45
       const tf = `translate3d(${(px * w).toFixed(2)}px, ${(py * h).toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`
-      const inFront = s >= 0
+      const inFront = true // ball stays above the F for the whole orbit
       back.style.transform = tf
       front.style.transform = tf
       back.style.visibility = inFront ? 'hidden' : 'visible'
