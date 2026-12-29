@@ -2,7 +2,7 @@
 @keyframes float{50%{transform:translateY(-12px)}}
 
 /* Site-wide corner aurora: fixed to the screen, so it stays while scrolling.
-   "screen" blend keeps it visible over images and cards without hiding them. */
+   "screen" blend keeps it visible over images & cards without hiding them. */
 .aura{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none;mix-blend-mode:screen}
 .aura-corner{position:absolute;width:max(56vw,460px);aspect-ratio:1}
 .aura-corner.tl{left:0;top:0;transform:translate(-50%,-50%)}
@@ -15,3 +15,4 @@
 @keyframes breathe{from{transform:scale(.88);opacity:.7}to{transform:scale(1.12);opacity:1}}
 @keyframes swirl{from{transform:rotate(0) translateX(14%) rotate(0)}to{transform:rotate(360deg) translateX(14%) rotate(-360deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
