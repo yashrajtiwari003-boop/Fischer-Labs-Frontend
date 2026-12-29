@@ -1,5 +1,5 @@
 const team = [['Yash Raj Tiwari','Computer Vision Lead'], ['Satyam Shaw', 'Camera Pipeline Lead'], ['Tejas Yadav','Sensors & Scoring Lead'], ['Krit Giri', 'Frontend Lead']]
-const manage = [['Utsav Jha', 'Design & Growth Manager'] ,['Md. Toufick Molla', 'Human Resources(HR)']]
+const manage = [['Utsav Jha', 'Design & Growth Manager'] ,['Md Toufick Molla', 'Human Resources(HR)']]
 export default function About() {
   return (
     <section id="about" className="about">
