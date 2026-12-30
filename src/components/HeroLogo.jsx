@@ -16,117 +16,73 @@ const ORB_SPEED = 1.05, ORB_START = -0.10
 const ORB_R = 40.08 // matches width: 8.6% (80.15px diameter) on 932px canvas
 const evalFourier = (c, t) =>
   c[0] + c[1] * Math.cos(t) + c[2] * Math.sin(t) + c[3] * Math.cos(2 * t) + c[4] * Math.sin(2 * t)
-const ORBIT_PATH = (() => {
-  const segs = 180
-  let d = ''
-  for (let i = 0; i < segs; i++) {
-    const t = (i / segs) * Math.PI * 2
-    d += `${i === 0 ? 'M' : 'L'}${evalFourier(FCX, t).toFixed(2)} ${evalFourier(FCY, t).toFixed(2)}`
-  }
-  return d + 'Z'
-})()
 
-function RingPierceSvg({ idPrefix, svgRef, circleRef, maskCircleRef, hidden, zIndex }) {
-  const maskId = `rp-mask-${idPrefix}`
-  const gradId = `rp-grad-${idPrefix}`
+// Bead threaded on the ring: a hole on each side, with the ring running into it.
+function BeadHoles({ holesRef }) {
   return (
-    <svg
-      ref={svgRef}
-      className="logo-ring-pierce"
-      viewBox={`0 0 ${IMG_W} ${IMG_H}`}
-      style={{ zIndex, visibility: hidden ? 'hidden' : 'visible' }}
-      aria-hidden="true"
-    >
-      <defs>
-        <radialGradient id={gradId} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={ORB_R * 1.45} ref={maskCircleRef}>
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.28" />
-          <stop offset="0.34" stopColor="#ffffff" stopOpacity="0.46" />
-          <stop offset="0.56" stopColor="#ffffff" stopOpacity="0.92" />
-          <stop offset="0.76" stopColor="#ffffff" stopOpacity="1" />
-          <stop offset="0.90" stopColor="#ffffff" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#000000" stopOpacity="0" />
-        </radialGradient>
-        <mask id={maskId}>
-          <rect x="0" y="0" width={IMG_W} height={IMG_H} fill="#000" />
-          <circle ref={circleRef} cx={evalFourier(FCX, ORB_START)} cy={evalFourier(FCY, ORB_START)} r={ORB_R * 1.45} fill={`url(#${gradId})`} />
-        </mask>
-      </defs>
-      <g mask={`url(#${maskId})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d={ORBIT_PATH} stroke="#0a7cff" strokeWidth="18" opacity="0.55" style={{ filter: 'blur(5px)' }} />
-        <path d={ORBIT_PATH} stroke="#1a96ff" strokeWidth="9" />
-        <path d={ORBIT_PATH} stroke="#6ad3ff" strokeWidth="4.5" />
-        <path d={ORBIT_PATH} stroke="#e8fbff" strokeWidth="1.9" />
+    <svg viewBox="-50 -50 100 100" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
+      <g ref={holesRef}>
+        {[0, 180].map(a => (
+          <g key={a} transform={`rotate(${a})`} strokeLinecap="round">
+            <ellipse cx="43" cy="0" rx="8" ry="15" fill="#010a26" stroke="#bfeaff" strokeWidth="2.5" />
+            <path d="M43 0H64" stroke="#1a96ff" strokeWidth="11" />
+            <path d="M43 0H64" stroke="#e8fbff" strokeWidth="3" />
+          </g>
+        ))}
       </g>
     </svg>
   )
 }
 
+// Outline of the F in the artwork: only these areas hide the bead on the back half.
+const F_SHAPES = [
+  '475,80 828,81 790,125 750,170 710,195 665,204 362,204 380,216 455,280 540,343 712,346 640,420 560,511 500,440 430,400 370,350 320,300 285,265 273,232 276,200 298,162 340,125 400,95',
+  '335,377 478,480 478,600 470,635 440,670 390,715 335,745',
+]
+
 function MainHeroLogo() {
-  const id = useId().replace(/:/g, '')
+  const clipId = `f-clip-${useId().replace(/:/g, '')}`
   const boxRef = useRef(null)
   const backRef = useRef(null), frontRef = useRef(null)
-  const backSvgRef = useRef(null), frontSvgRef = useRef(null)
-  const backMaskRef = useRef(null), frontMaskRef = useRef(null)
-  const backGradRef = useRef(null), frontGradRef = useRef(null)
+  const backHoles = useRef(null), frontHoles = useRef(null)
   useEffect(() => {
     const box = boxRef.current, back = backRef.current, front = frontRef.current
-    const bSvg = backSvgRef.current, fSvg = frontSvgRef.current
-    const bMask = backMaskRef.current, fMask = frontMaskRef.current
-    const bGrad = backGradRef.current, fGrad = frontGradRef.current
-    if (!box || !back || !front || !bSvg || !fSvg || !bMask || !fMask || !bGrad || !fGrad) return
     let w = box.clientWidth, h = box.clientHeight
+    let currentT = ORB_START, frame
     const place = t => {
       const s = Math.sin(t)
-      const ox = evalFourier(FCX, t)
-      const oy = evalFourier(FCY, t)
-      const px = ox / IMG_W
-      const py = oy / IMG_H
+      const x = evalFourier(FCX, t), y = evalFourier(FCY, t)
+      // direction of the ring at this point, so the holes line up with it
+      const angle = Math.atan2(evalFourier(FCY, t + 0.01) - y, evalFourier(FCX, t + 0.01) - x) * 180 / Math.PI
       const scale = 0.88 + 0.14 * (s + 1) * 0.5
-      const rScaled = ORB_R * scale * 1.45
-      const tf = `translate3d(${(px * w).toFixed(2)}px, ${(py * h).toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`
-      const inFront = s >= 0 // back half of the orbit: ball passes behind the F
-      back.style.transform = tf
-      front.style.transform = tf
+      const tf = `translate3d(${(x / IMG_W * w).toFixed(2)}px, ${(y / IMG_H * h).toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`
+      const inFront = s >= 0 // back half: the bead passes behind the F
+      back.style.transform = front.style.transform = tf
       back.style.visibility = inFront ? 'hidden' : 'visible'
       front.style.visibility = inFront ? 'visible' : 'hidden'
-      // Move the ring-pierce mask circle in lockstep with the exact orb center
-      const oxs = ox.toFixed(2), oys = oy.toFixed(2), rs = rScaled.toFixed(2)
-      const targetMask = inFront ? fMask : bMask
-      const targetGrad = inFront ? fGrad : bGrad
-      targetMask.setAttribute('cx', oxs)
-      targetMask.setAttribute('cy', oys)
-      targetMask.setAttribute('r', rs)
-      targetGrad.setAttribute('cx', oxs)
-      targetGrad.setAttribute('cy', oys)
-      targetGrad.setAttribute('r', rs)
-      bSvg.style.visibility = inFront ? 'hidden' : 'visible'
-      fSvg.style.visibility = inFront ? 'visible' : 'hidden'
+      backHoles.current.setAttribute('transform', `rotate(${angle.toFixed(1)})`)
+      frontHoles.current.setAttribute('transform', `rotate(${angle.toFixed(1)})`)
     }
-    const ro = new ResizeObserver(entries => {
-      const rect = entries[0]?.contentRect
-      if (rect) { w = rect.width; h = rect.height; place(currentT) }
+    const ro = new ResizeObserver(([entry]) => {
+      w = entry.contentRect.width; h = entry.contentRect.height; place(currentT)
     })
-    let currentT = ORB_START
     ro.observe(box)
     place(currentT)
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return () => ro.disconnect()
-    }
-    let frame
-    const start = performance.now()
-    const tick = now => {
-      currentT = (ORB_START + ((now - start) / 1000) * ORB_SPEED) % (Math.PI * 2)
-      place(currentT)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const start = performance.now()
+      const tick = now => {
+        currentT = (ORB_START + ((now - start) / 1000) * ORB_SPEED) % (Math.PI * 2)
+        place(currentT)
+        frame = requestAnimationFrame(tick)
+      }
       frame = requestAnimationFrame(tick)
     }
-    frame = requestAnimationFrame(tick)
     return () => { cancelAnimationFrame(frame); ro.disconnect() }
   }, [])
   return (
     <div className="logo hero-logo-wrap" role="img" aria-label="Fischer Labs logo">
       <div className="logo-art float" ref={boxRef}>
-        <div className="logo-orb" ref={backRef} style={{ zIndex: 0, visibility: 'hidden' }} aria-hidden="true" />
-        <RingPierceSvg idPrefix={`b-${id}`} svgRef={backSvgRef} circleRef={backMaskRef} maskCircleRef={backGradRef} hidden zIndex={0} />
+        <div className="logo-orb" ref={backRef} style={{ zIndex: 2, visibility: 'hidden' }} aria-hidden="true"><BeadHoles holesRef={backHoles} /></div>
         <img
           className="logo-img"
           src={`${import.meta.env.BASE_URL}assets/fischer-labs-hero-logo.png`}
@@ -135,8 +91,12 @@ function MainHeroLogo() {
           height={IMG_H}
           draggable="false"
         />
-        <div className="logo-orb" ref={frontRef} style={{ zIndex: 2 }} aria-hidden="true" />
-        <RingPierceSvg idPrefix={`f-${id}`} svgRef={frontSvgRef} circleRef={frontMaskRef} maskCircleRef={frontGradRef} zIndex={3} />
+        {/* copy of the F alone, drawn over the bead while it is behind */}
+        <svg className="logo-ring-pierce" viewBox={`0 0 ${IMG_W} ${IMG_H}`} style={{ zIndex: 3 }} aria-hidden="true">
+          <clipPath id={clipId}>{F_SHAPES.map(points => <polygon key={points} points={points} />)}</clipPath>
+          <image href={`${import.meta.env.BASE_URL}assets/fischer-labs-hero-logo.png`} width={IMG_W} height={IMG_H} clipPath={`url(#${clipId})`} />
+        </svg>
+        <div className="logo-orb" ref={frontRef} style={{ zIndex: 4 }} aria-hidden="true"><BeadHoles holesRef={frontHoles} /></div>
       </div>
     </div>
   )
