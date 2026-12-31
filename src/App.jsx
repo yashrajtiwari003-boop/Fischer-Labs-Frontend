@@ -9,12 +9,14 @@ import Research from './components/Research'
 import About from './components/About'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import NewYear2027 from './components/NewYear2027'
 export default function App() {
   useEffect(() => {
     fetch(`${API_BASE}/health`).catch(() => {})
   }, [])
   return (
     <>
+      <NewYear2027 />
       <GlowBackground />
       <Navbar />
       <main>
