@@ -17,23 +17,6 @@ const ORB_R = 40.08 // matches width: 8.6% (80.15px diameter) on 932px canvas
 const evalFourier = (c, t) =>
   c[0] + c[1] * Math.cos(t) + c[2] * Math.sin(t) + c[3] * Math.cos(2 * t) + c[4] * Math.sin(2 * t)
 
-// Bead threaded on the ring: a hole on each side, with the ring running into it.
-function BeadHoles({ holesRef }) {
-  return (
-    <svg viewBox="-50 -50 100 100" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
-      <g ref={holesRef}>
-        {[0, 180].map(a => (
-          <g key={a} transform={`rotate(${a})`} strokeLinecap="round">
-            <ellipse cx="43" cy="0" rx="8" ry="15" fill="#010a26" stroke="#bfeaff" strokeWidth="2.5" />
-            <path d="M43 0H64" stroke="#1a96ff" strokeWidth="11" />
-            <path d="M43 0H64" stroke="#e8fbff" strokeWidth="3" />
-          </g>
-        ))}
-      </g>
-    </svg>
-  )
-}
-
 // Outline of the F in the artwork: only these areas hide the bead on the back half.
 const F_SHAPES = [
   '475,80 828,81 790,125 750,170 710,195 665,204 362,204 380,216 455,280 540,343 712,346 640,420 560,511 500,440 430,400 370,350 320,300 285,265 273,232 276,200 298,162 340,125 400,95',
@@ -44,7 +27,6 @@ function MainHeroLogo() {
   const clipId = `f-clip-${useId().replace(/:/g, '')}`
   const boxRef = useRef(null)
   const backRef = useRef(null), frontRef = useRef(null)
-  const backHoles = useRef(null), frontHoles = useRef(null)
   useEffect(() => {
     const box = boxRef.current, back = backRef.current, front = frontRef.current
     let w = box.clientWidth, h = box.clientHeight
@@ -52,16 +34,12 @@ function MainHeroLogo() {
     const place = t => {
       const s = Math.sin(t)
       const x = evalFourier(FCX, t), y = evalFourier(FCY, t)
-      // direction of the ring at this point, so the holes line up with it
-      const angle = Math.atan2(evalFourier(FCY, t + 0.01) - y, evalFourier(FCX, t + 0.01) - x) * 180 / Math.PI
       const scale = 0.88 + 0.14 * (s + 1) * 0.5
       const tf = `translate3d(${(x / IMG_W * w).toFixed(2)}px, ${(y / IMG_H * h).toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`
       const inFront = s >= 0 // back half: the bead passes behind the F
       back.style.transform = front.style.transform = tf
       back.style.visibility = inFront ? 'hidden' : 'visible'
       front.style.visibility = inFront ? 'visible' : 'hidden'
-      backHoles.current.setAttribute('transform', `rotate(${angle.toFixed(1)})`)
-      frontHoles.current.setAttribute('transform', `rotate(${angle.toFixed(1)})`)
     }
     const ro = new ResizeObserver(([entry]) => {
       w = entry.contentRect.width; h = entry.contentRect.height; place(currentT)
@@ -82,7 +60,7 @@ function MainHeroLogo() {
   return (
     <div className="logo hero-logo-wrap" role="img" aria-label="Fischer Labs logo">
       <div className="logo-art float" ref={boxRef}>
-        <div className="logo-orb" ref={backRef} style={{ zIndex: 2, visibility: 'hidden' }} aria-hidden="true"><BeadHoles holesRef={backHoles} /></div>
+        <div className="logo-orb" ref={backRef} style={{ zIndex: 2, visibility: 'hidden' }} aria-hidden="true"></div>
         <img
           className="logo-img"
           src={`${import.meta.env.BASE_URL}assets/fischer-labs-hero-logo.png`}
@@ -96,7 +74,7 @@ function MainHeroLogo() {
           <clipPath id={clipId}>{F_SHAPES.map(points => <polygon key={points} points={points} />)}</clipPath>
           <image href={`${import.meta.env.BASE_URL}assets/fischer-labs-hero-logo.png`} width={IMG_W} height={IMG_H} clipPath={`url(#${clipId})`} />
         </svg>
-        <div className="logo-orb" ref={frontRef} style={{ zIndex: 4 }} aria-hidden="true"><BeadHoles holesRef={frontHoles} /></div>
+        <div className="logo-orb" ref={frontRef} style={{ zIndex: 4 }} aria-hidden="true"></div>
       </div>
     </div>
   )
