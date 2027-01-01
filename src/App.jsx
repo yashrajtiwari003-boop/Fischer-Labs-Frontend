@@ -10,6 +10,7 @@ import About from './components/About'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import NewYear2027 from './components/NewYear2027'
+import AskFischerLabs from './components/AskFischerLabs'
 export default function App() {
   useEffect(() => {
     fetch(`${API_BASE}/health`).catch(() => {})
@@ -21,6 +22,7 @@ export default function App() {
       <Navbar />
       <main>
         <div className="stage" id="home"><Hero /></div>
+        <AskFischerLabs />
         <Products /><Benchmarks /><Research /><About /><Contact />
       </main>
       <Footer />
