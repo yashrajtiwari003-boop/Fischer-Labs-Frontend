@@ -40,10 +40,16 @@ const SCOPED_CSS = `
   position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 14;
 }
 .ny27-pill-wrap {
-  position: fixed; left: 0; right: 0;
-  top: max(70px, calc(93 * (100vw / 1600) + 6px));
-  display: flex; justify-content: center; padding: 0 12px;
-  z-index: 25; pointer-events: none;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: auto;
+  top: auto;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0;
+  z-index: 50;
+  pointer-events: none;
 }
 .ny27-pill {
   pointer-events: auto;
@@ -120,7 +126,7 @@ const SCOPED_CSS = `
 .ny27-close:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .ny27-close:focus-visible { outline: 2px solid #5de4ff; outline-offset: 2px; }
 @media (max-width: 900px) {
-  .ny27-pill-wrap { top: 66px; }
+  .ny27-pill-wrap { right: 12px; bottom: 12px; left: auto; top: auto; }
   .ny27-pill { font-size: 11.5px; padding: 5px 10px 5px 12px; gap: 7px; }
   .ny27-sub { display: none; }
 }

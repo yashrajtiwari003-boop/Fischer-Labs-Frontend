@@ -411,16 +411,30 @@ const SCOPED_CSS = `
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-height: 0;
   max-height: 460px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative;
   scrollbar-width: thin;
   scrollbar-color: rgba(41, 182, 246, 0.35) transparent;
 }
 
 .afl-msg {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex-shrink: 0;
+  height: auto;
+  max-height: none;
+  min-width: 0;
+  animation: aflMsgIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes aflMsgIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .afl-msg-user {
@@ -433,6 +447,7 @@ const SCOPED_CSS = `
   border-radius: 14px 14px 4px 14px;
   font-size: 0.92rem;
   line-height: 1.48;
+  word-break: break-word;
 }
 
 .afl-msg-ai {
@@ -443,6 +458,7 @@ const SCOPED_CSS = `
   padding: 14px 16px;
   min-height: 54px;
   color: rgba(230, 241, 255, 0.94);
+  overflow-wrap: anywhere;
 }
 
 .afl-thinking {
@@ -551,17 +567,22 @@ const SCOPED_CSS = `
 }
 
 .afl-cta-row {
+  position: relative;
   margin-top: 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
+  height: auto;
 }
 
 .afl-waitlist-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
   background: linear-gradient(135deg, #1976D2 0%, #29B6F6 100%);
   color: #ffffff;
   border: 0;
