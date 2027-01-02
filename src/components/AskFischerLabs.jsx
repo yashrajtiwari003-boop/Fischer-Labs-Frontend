@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, ArrowRight, ArrowUp, RotateCcw, Sparkles, Square } from 'lucide-react'
+import { AlertCircle, ArrowRight, BarChart2, Lock, Search, Users, Zap } from 'lucide-react'
 import { API_BASE, extractErrorMessage } from '../lib/api'
 
-const STARTER_CHIPS = [
-  { label: '⚡ What is Fischer Labs building?', prompt: 'What does Fischer Labs do and what are you building right now?' },
-  { label: '📷 What will CamScore evaluate in 60s?', prompt: 'What will CamScore evaluate in the 60-second test?' },
-  { label: '👥 Meet the founders & team', prompt: 'Who are the founders and team behind Fischer Labs?' },
-  { label: '🔒 How do Non-OIS Fair Mode & privacy work?', prompt: 'How do Non-OIS Fair Mode and your privacy guarantee work?' },
+const STARTER_PROMPTS = [
+  { label: 'What is Fischer Labs?', Icon: Zap, prompt: 'What does Fischer Labs do and what are you building right now?' },
+  { label: 'CamScore in 60s?', Icon: BarChart2, prompt: 'What will CamScore evaluate in the 60-second test?' },
+  { label: 'Meet the founders', Icon: Users, prompt: 'Who are the founders and team behind Fischer Labs?' },
+  { label: 'How does Non-OIS work?', Icon: Lock, prompt: 'How do Non-OIS Fair Mode and your privacy guarantee work?' },
 ]
 
 const MAX_QUESTION_LEN = 400
@@ -48,19 +48,15 @@ function SafeMarkdown({ content, streaming }) {
   let i = 0
 
   while (i < lines.length) {
-    const line = lines[i]
-    const trimmed = line.trim()
-
+    const trimmed = lines[i].trim()
     if (!trimmed) {
       i += 1
       continue
     }
 
-    // Headings (#, ##, ###)
     const headingMatch = trimmed.match(/^(#{1,3})\s+(.*)$/)
     if (headingMatch) {
-      const level = headingMatch[1].length
-      const HeadingTag = level === 1 ? 'h3' : 'h4'
+      const HeadingTag = headingMatch[1].length === 1 ? 'h3' : 'h4'
       blocks.push(
         <HeadingTag key={`h-${i}`} className="afl-md-heading">
           {renderInlineMarkdown(headingMatch[2], `h-${i}`)}
@@ -70,14 +66,14 @@ function SafeMarkdown({ content, streaming }) {
       continue
     }
 
-    // Unordered bullet list (- or *)
     if (/^[-*•]\s+/.test(trimmed)) {
       const items = []
       const start = i
       while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
-        const itemText = lines[i].trim().replace(/^[-*•]\s+/, '')
         items.push(
-          <li key={`ul-${i}`}>{renderInlineMarkdown(itemText, `ul-${i}`)}</li>
+          <li key={`ul-${i}`}>
+            {renderInlineMarkdown(lines[i].trim().replace(/^[-*•]\s+/, ''), `ul-${i}`)}
+          </li>
         )
         i += 1
       }
@@ -89,14 +85,14 @@ function SafeMarkdown({ content, streaming }) {
       continue
     }
 
-    // Ordered list (1. 2. ...)
     if (/^\d+\.\s+/.test(trimmed)) {
       const items = []
       const start = i
       while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-        const itemText = lines[i].trim().replace(/^\d+\.\s+/, '')
         items.push(
-          <li key={`ol-${i}`}>{renderInlineMarkdown(itemText, `ol-${i}`)}</li>
+          <li key={`ol-${i}`}>
+            {renderInlineMarkdown(lines[i].trim().replace(/^\d+\.\s+/, ''), `ol-${i}`)}
+          </li>
         )
         i += 1
       }
@@ -108,7 +104,6 @@ function SafeMarkdown({ content, streaming }) {
       continue
     }
 
-    // Paragraph (join consecutive plain lines)
     const paraLines = []
     const start = i
     while (
@@ -153,282 +148,124 @@ const SCOPED_CSS = `
 .afl-section {
   position: relative;
   z-index: 2;
-  max-width: 1180px;
+  width: 100%;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 36px 24px 56px;
-}
-
-.afl-shell {
-  position: relative;
-  border-radius: 22px;
-  padding: 28px 26px 24px;
-  background:
-    radial-gradient(120% 90% at 15% 0%, rgba(41, 182, 246, 0.12), transparent 55%),
-    radial-gradient(100% 80% at 88% 100%, rgba(25, 118, 210, 0.14), transparent 58%),
-    linear-gradient(180deg, rgba(17, 34, 64, 0.88) 0%, rgba(10, 25, 47, 0.94) 100%);
-  border: 1px solid rgba(41, 182, 246, 0.25);
-  box-shadow:
-    0 24px 60px rgba(2, 6, 16, 0.62),
-    inset 0 1px 0 rgba(230, 241, 255, 0.08);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-
-.afl-head {
+  padding: 48px 16px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.afl-title-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.afl-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(25, 118, 210, 0.35), rgba(41, 182, 246, 0.25));
-  border: 1px solid rgba(41, 182, 246, 0.38);
-  color: #29B6F6;
-  flex-shrink: 0;
-}
-
-.afl-heading {
-  font-size: clamp(1.12rem, 2vw, 1.32rem);
-  font-weight: 700;
-  color: #E6F1FF;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  margin: 0;
-}
-
-.afl-sub {
-  font-size: 0.86rem;
-  color: rgba(230, 241, 255, 0.68);
-  margin: 2px 0 0;
-}
-
-.afl-lang-pill {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #7dd3fc;
-  background: rgba(41, 182, 246, 0.1);
-  border: 1px solid rgba(41, 182, 246, 0.28);
-  padding: 5px 11px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.afl-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 7px 7px 18px;
-  border-radius: 16px;
-  background: rgba(17, 34, 64, 0.92);
-  border: 1px solid rgba(41, 182, 246, 0.25);
-  box-shadow: 0 8px 28px rgba(3, 8, 22, 0.4);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.afl-bar:focus-within {
-  border-color: rgba(41, 182, 246, 0.72);
-  box-shadow:
-    0 0 0 3px rgba(41, 182, 246, 0.16),
-    0 10px 34px rgba(25, 118, 210, 0.22);
-}
-
-.afl-input {
-  flex: 1;
-  min-width: 0;
   background: transparent;
-  border: 0;
-  outline: none;
-  color: #E6F1FF;
-  font-family: inherit;
-  font-size: 0.98rem;
-  line-height: 1.45;
-  padding: 9px 0;
 }
 
-.afl-input::placeholder {
-  color: rgba(230, 241, 255, 0.48);
-}
-
-.afl-submit {
-  display: inline-flex;
+.afl-lockup {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 42px;
-  min-width: 42px;
-  padding: 0 15px;
-  border: 0;
-  border-radius: 12px;
-  cursor: pointer;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 0.86rem;
-  font-weight: 600;
-  background: linear-gradient(135deg, #1976D2 0%, #29B6F6 100%);
-  box-shadow: 0 6px 20px rgba(41, 182, 246, 0.28);
-  transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
-  flex-shrink: 0;
+  gap: 14px;
+  margin-bottom: 10px;
 }
 
-.afl-submit:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(41, 182, 246, 0.42);
-}
-
-.afl-submit:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.afl-submit.afl-stop {
-  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
-  border: 1px solid rgba(41, 182, 246, 0.45);
-}
-
-.afl-chips {
+.afl-logo-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: rgba(5, 10, 20, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 14px;
-}
-
-.afl-chip {
-  appearance: none;
-  background: rgba(23, 42, 69, 0.78);
-  border: 1px solid rgba(41, 182, 246, 0.22);
-  color: rgba(230, 241, 255, 0.9);
-  font-family: inherit;
-  font-size: 0.795rem;
-  font-weight: 500;
-  padding: 7px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease, color 0.18s ease;
-  text-align: left;
-  line-height: 1.25;
-}
-
-.afl-chip:hover:not(:disabled) {
-  background: rgba(25, 118, 210, 0.22);
-  border-color: rgba(41, 182, 246, 0.56);
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-.afl-chip:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.afl-panel {
-  margin-top: 18px;
-  border-radius: 16px;
-  background: rgba(10, 22, 42, 0.76);
-  border: 1px solid rgba(41, 182, 246, 0.2);
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 20px rgba(29, 132, 255, 0.15);
   overflow: hidden;
-  transition: border-color 0.2s ease;
 }
 
-.afl-panel-bar {
+.afl-logo-badge img {
+  width: 34px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+}
+
+.afl-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.afl-subtitle {
+  margin: 0 0 28px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #94A3B8;
+  text-align: center;
+}
+
+/* Active Chat State */
+.afl-chat-header {
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 16px;
-  background: rgba(23, 42, 69, 0.6);
-  border-bottom: 1px solid rgba(41, 182, 246, 0.14);
+  justify-content: flex-end;
+  margin-bottom: 10px;
 }
 
-.afl-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #8fe3ff;
-  letter-spacing: 0.02em;
-}
-
-.afl-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #29B6F6;
-  box-shadow: 0 0 10px rgba(41, 182, 246, 0.9);
-}
-
-.afl-dot.live {
-  animation: aflPulse 1.1s ease-in-out infinite;
-}
-
-@keyframes aflPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.42; transform: scale(0.8); }
-}
-
-.afl-clear {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.afl-clear-btn {
+  appearance: none;
   background: transparent;
-  border: 1px solid rgba(230, 241, 255, 0.18);
-  color: rgba(230, 241, 255, 0.78);
+  border: 0;
+  padding: 4px 8px;
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 12.5px;
   font-weight: 500;
-  padding: 4px 10px;
-  border-radius: 8px;
+  color: #94A3B8;
   cursor: pointer;
-  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
-.afl-clear:hover {
-  border-color: rgba(41, 182, 246, 0.5);
-  color: #E6F1FF;
-  background: rgba(41, 182, 246, 0.1);
+.afl-clear-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .afl-thread {
-  padding: 16px 18px 18px;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
+  max-height: 440px;
   min-height: 0;
-  max-height: 460px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-right: 4px;
+  margin-bottom: 20px;
   position: relative;
   scrollbar-width: thin;
-  scrollbar-color: rgba(41, 182, 246, 0.35) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.afl-thread::-webkit-scrollbar {
+  width: 5px;
+}
+.afl-thread::-webkit-scrollbar-track {
+  background: transparent;
+}
+.afl-thread::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
 }
 
 .afl-msg {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   flex-shrink: 0;
   height: auto;
   max-height: none;
   min-width: 0;
+  display: flex;
   animation: aflMsgIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -437,27 +274,59 @@ const SCOPED_CSS = `
   to { opacity: 1; transform: translateY(0); }
 }
 
+.afl-msg-user-wrap {
+  justify-content: flex-end;
+  width: 100%;
+}
+
 .afl-msg-user {
-  align-self: flex-end;
-  max-width: min(86%, 640px);
-  background: linear-gradient(135deg, rgba(25, 118, 210, 0.34), rgba(41, 182, 246, 0.2));
-  border: 1px solid rgba(41, 182, 246, 0.36);
-  color: #E6F1FF;
-  padding: 10px 14px;
-  border-radius: 14px 14px 4px 14px;
-  font-size: 0.92rem;
-  line-height: 1.48;
+  flex-shrink: 0;
+  height: auto;
+  max-height: none;
+  max-width: 80%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 10px 16px;
+  font-size: 14.5px;
+  line-height: 1.5;
   word-break: break-word;
 }
 
-.afl-msg-ai {
-  align-self: stretch;
-  background: rgba(23, 42, 69, 0.52);
-  border: 1px solid rgba(41, 182, 246, 0.16);
-  border-radius: 14px 14px 14px 4px;
-  padding: 14px 16px;
-  min-height: 54px;
-  color: rgba(230, 241, 255, 0.94);
+.afl-msg-ai-wrap {
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.afl-ai-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: rgba(5, 10, 20, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  overflow: hidden;
+  box-shadow: 0 0 14px rgba(29, 132, 255, 0.12);
+}
+
+.afl-ai-avatar img {
+  width: 24px;
+  height: 21px;
+  object-fit: contain;
+  display: block;
+}
+
+.afl-ai-body {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  max-height: none;
   overflow-wrap: anywhere;
 }
 
@@ -465,8 +334,9 @@ const SCOPED_CSS = `
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.88rem;
-  color: rgba(230, 241, 255, 0.72);
+  font-size: 14px;
+  color: #94A3B8;
+  padding-top: 5px;
 }
 
 .afl-dots {
@@ -478,7 +348,7 @@ const SCOPED_CSS = `
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #29B6F6;
+  background: #0A84FF;
   animation: aflBounce 1.1s infinite ease-in-out;
 }
 .afl-dots span:nth-child(2) { animation-delay: 0.16s; }
@@ -490,9 +360,9 @@ const SCOPED_CSS = `
 }
 
 .afl-md {
-  font-size: 0.93rem;
-  line-height: 1.62;
-  color: rgba(230, 241, 255, 0.94);
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: rgba(241, 245, 249, 0.94);
   word-wrap: break-word;
 }
 
@@ -504,10 +374,10 @@ const SCOPED_CSS = `
 }
 
 .afl-md-heading {
-  font-size: 0.96rem;
+  font-size: 15px;
   font-weight: 700;
-  color: #7dd3fc;
-  margin: 12px 0 6px;
+  color: #ffffff;
+  margin: 14px 0 6px;
 }
 .afl-md-heading:first-child {
   margin-top: 0;
@@ -524,7 +394,7 @@ const SCOPED_CSS = `
   margin-bottom: 0;
 }
 .afl-md-list li::marker {
-  color: #29B6F6;
+  color: #0A84FF;
 }
 
 .afl-md strong {
@@ -534,45 +404,33 @@ const SCOPED_CSS = `
 
 .afl-md code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85em;
-  color: #8fe3ff;
-  background: rgba(10, 25, 47, 0.85);
-  border: 1px solid rgba(41, 182, 246, 0.22);
+  font-size: 0.86em;
+  color: #93c5fd;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 5px;
   padding: 1px 5px;
 }
 
 .afl-cursor {
   display: inline-block;
-  width: 7px;
+  width: 6px;
   height: 1em;
   margin-left: 4px;
   vertical-align: -2px;
   border-radius: 2px;
-  background: #29B6F6;
+  background: #0A84FF;
   animation: aflPulse 0.8s ease-in-out infinite;
 }
 
-.afl-error {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  color: #fca5a5;
-  background: rgba(127, 29, 29, 0.22);
-  border: 1px solid rgba(248, 113, 113, 0.34);
-  padding: 11px 13px;
-  border-radius: 12px;
-  font-size: 0.88rem;
-  line-height: 1.48;
+@keyframes aflPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
 }
 
 .afl-cta-row {
   position: relative;
   margin-top: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
   flex-shrink: 0;
   height: auto;
 }
@@ -581,71 +439,201 @@ const SCOPED_CSS = `
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #1976D2 0%, #29B6F6 100%);
+  background: #0A84FF;
   color: #ffffff;
   border: 0;
-  border-radius: 999px;
-  padding: 9px 18px;
+  border-radius: 9999px;
+  padding: 8px 16px;
   font-family: inherit;
-  font-size: 0.86rem;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 20px rgba(41, 182, 246, 0.28);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 0 16px rgba(10, 132, 255, 0.35);
+  transition: background 0.16s ease, transform 0.16s ease;
 }
 
 .afl-waitlist-btn:hover {
+  background: #2594FF;
   transform: translateY(-1px);
-  box-shadow: 0 8px 26px rgba(41, 182, 246, 0.44);
 }
 
-.afl-meta {
+.afl-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.30);
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  width: 100%;
+}
+
+/* Hero Pill Search Bar */
+.afl-bar {
+  width: 100%;
+  height: 56px;
+  border-radius: 9999px;
+  background: rgba(8, 14, 26, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 10px;
-  font-size: 0.74rem;
-  color: rgba(230, 241, 255, 0.46);
-  padding: 0 4px;
+  padding: 0 8px 0 20px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.afl-bar:focus-within {
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 0 0 2px rgba(10, 132, 255, 0.25),
+    0 8px 28px rgba(0, 0, 0, 0.4);
+}
+
+.afl-search-icon {
+  color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.afl-input {
+  flex: 1;
+  min-width: 0;
+  margin-left: 14px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.afl-input::placeholder {
+  color: #8E9BB0;
+}
+
+.afl-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 12px;
+  flex-shrink: 0;
+}
+
+.afl-submit {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 0;
+  background: #0A84FF;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(10, 132, 255, 0.4);
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.afl-submit:hover {
+  background: #2594FF;
+}
+
+.afl-submit:active {
+  transform: scale(0.95);
+}
+
+.afl-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: aflSpin 0.7s linear infinite;
+}
+
+@keyframes aflSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* 4 Starter Prompt Pills */
+.afl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  width: 100%;
+}
+
+.afl-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 9999px;
+  padding: 8px 13px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: #e2e8f0;
+  background: rgba(7, 12, 22, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.afl-chip svg {
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.afl-chip:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.afl-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 @media (max-width: 640px) {
   .afl-section {
-    padding: 18px 14px 40px;
+    padding: 36px 14px;
   }
-  .afl-shell {
-    padding: 20px 15px 18px;
-    border-radius: 18px;
+  .afl-title {
+    font-size: 24px;
   }
-  .afl-bar {
-    padding: 6px 6px 6px 14px;
-    border-radius: 14px;
+  .afl-subtitle {
+    font-size: 14px;
+    margin-bottom: 22px;
   }
   .afl-input {
-    font-size: 0.92rem;
+    font-size: 14.5px;
   }
-  .afl-submit-label {
-    display: none;
+  .afl-bar {
+    padding: 0 7px 0 16px;
   }
-  .afl-submit {
-    padding: 0;
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-  }
-  .afl-chip {
-    font-size: 0.79rem;
-    padding: 7px 11px;
+  .afl-divider {
+    margin: 0 9px;
   }
   .afl-msg-user {
-    max-width: 94%;
+    max-width: 88%;
   }
   .afl-thread {
     max-height: 390px;
-    padding: 14px;
   }
 }
 `
@@ -658,6 +646,8 @@ export default function AskFischerLabs() {
   const abortRef = useRef(null)
   const threadRef = useRef(null)
   const inputRef = useRef(null)
+
+  const logoSrc = `${import.meta.env.BASE_URL}assets/fischer-labs-hero-logo.png`
 
   useEffect(() => {
     return () => {
@@ -780,10 +770,9 @@ export default function AskFischerLabs() {
           }
         }
         if (!dataLines.length) return
-        const rawData = dataLines.join('\n')
         let payload
         try {
-          payload = JSON.parse(rawData)
+          payload = JSON.parse(dataLines.join('\n'))
         } catch {
           return
         }
@@ -829,9 +818,7 @@ export default function AskFischerLabs() {
         updateAssistant(m => ({ ...m, streaming: false }))
       }
     } catch (err) {
-      if (err?.name === 'AbortError') {
-        return
-      }
+      if (err?.name === 'AbortError') return
       updateAssistant(m => ({
         ...m,
         streaming: false,
@@ -851,107 +838,48 @@ export default function AskFischerLabs() {
       stopStream()
       return
     }
+    if (!input.trim()) {
+      inputRef.current?.focus()
+      return
+    }
     askQuestion(input)
   }
 
   const hasConversation = messages.length > 0
 
   return (
-    <section id="ask" className="afl-section" aria-label="Ask Fischer Labs AI Command Bar">
+    <section id="ask" className="afl-section" aria-label="Ask Fischer Labs">
       <style>{SCOPED_CSS}</style>
-      <div className="afl-shell">
-        <div className="afl-head">
-          <div className="afl-title-group">
-            <span className="afl-badge" aria-hidden="true">
-              <Sparkles size={17} />
-            </span>
-            <div>
-              <h2 className="afl-heading">Ask Fischer Labs</h2>
-              <p className="afl-sub">Instant answers about our mission, team, and CamScore v1.0 pre-launch.</p>
-            </div>
-          </div>
-          <span className="afl-lang-pill">Multilingual AI</span>
+
+      <div className="afl-lockup">
+        <div className="afl-logo-badge" aria-hidden="true">
+          <img src={logoSrc} alt="" draggable="false" />
         </div>
+        <h2 className="afl-title">Ask Fischer Labs</h2>
+      </div>
+      <p className="afl-subtitle">
+        Instant answers about our mission, team, and CamScore v1.0 pre-launch.
+      </p>
 
-        <form className="afl-bar" onSubmit={handleSubmit}>
-          <input
-            ref={inputRef}
-            type="text"
-            className="afl-input"
-            value={input}
-            maxLength={MAX_QUESTION_LEN}
-            aria-label="Ask Fischer Labs"
-            placeholder="Ask anything about Fischer Labs, CamScore tests, or our team..."
-            onChange={e => {
-              setInput(e.target.value)
-              if (errorText) setErrorText('')
-            }}
-          />
-          {streaming ? (
-            <button
-              type="submit"
-              className="afl-submit afl-stop"
-              aria-label="Stop generating"
-              title="Stop generating"
-            >
-              <Square size={14} fill="currentColor" />
-              <span className="afl-submit-label">Stop</span>
+      {hasConversation && (
+        <>
+          <div className="afl-chat-header">
+            <button type="button" className="afl-clear-btn" onClick={clearAll}>
+              Clear
             </button>
-          ) : (
-            <button
-              type="submit"
-              className="afl-submit"
-              disabled={!input.trim()}
-              aria-label="Send question"
-            >
-              <ArrowUp size={17} />
-              <span className="afl-submit-label">Ask</span>
-            </button>
-          )}
-        </form>
-
-        {errorText && (
-          <div className="afl-error" role="alert" style={{ marginTop: 12 }}>
-            <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
-            <span>{errorText}</span>
           </div>
-        )}
-
-        <div className="afl-chips" role="group" aria-label="Suggested questions">
-          {STARTER_CHIPS.map(chip => (
-            <button
-              key={chip.label}
-              type="button"
-              className="afl-chip"
-              disabled={streaming}
-              onClick={() => askQuestion(chip.prompt)}
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
-
-        {hasConversation && (
-          <div className="afl-panel" aria-live="polite">
-            <div className="afl-panel-bar">
-              <span className="afl-status">
-                <span className={streaming ? 'afl-dot live' : 'afl-dot'} aria-hidden="true" />
-                {streaming ? 'Streaming answer…' : 'Ask Fischer Labs · Grounded Response'}
-              </span>
-              <button type="button" className="afl-clear" onClick={clearAll}>
-                <RotateCcw size={13} />
-                Clear
-              </button>
-            </div>
-
-            <div className="afl-thread" ref={threadRef}>
-              {messages.map(msg =>
-                msg.role === 'user' ? (
-                  <div key={msg.id} className="afl-msg afl-msg-user">
-                    {msg.text}
+          <div className="afl-thread" ref={threadRef} aria-live="polite">
+            {messages.map(msg =>
+              msg.role === 'user' ? (
+                <div key={msg.id} className="afl-msg afl-msg-user-wrap">
+                  <div className="afl-msg-user">{msg.text}</div>
+                </div>
+              ) : (
+                <div key={msg.id} className="afl-msg afl-msg-ai-wrap">
+                  <div className="afl-ai-avatar" aria-hidden="true">
+                    <img src={logoSrc} alt="" draggable="false" />
                   </div>
-                ) : (
-                  <div key={msg.id} className="afl-msg afl-msg-ai">
+                  <div className="afl-ai-body">
                     {msg.error ? (
                       <div className="afl-error" role="alert">
                         <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -977,22 +905,71 @@ export default function AskFischerLabs() {
                           className="afl-waitlist-btn"
                           onClick={scrollToWaitlist}
                         >
-                          Join CamScore Early Access <ArrowRight size={15} />
+                          Join CamScore Early Access <ArrowRight size={14} />
                         </button>
                       </div>
                     )}
                   </div>
-                )
-              )}
-            </div>
+                </div>
+              )
+            )}
           </div>
-        )}
+        </>
+      )}
 
-        <div className="afl-meta">
-          <span>Ask in English, Hindi, Bengali, Hinglish, or any language.</span>
-          <span>{input.length} / {MAX_QUESTION_LEN}</span>
+      <form className="afl-bar" onSubmit={handleSubmit}>
+        <Search className="afl-search-icon" size={18} strokeWidth={1.8} aria-hidden="true" />
+        <input
+          ref={inputRef}
+          type="text"
+          className="afl-input"
+          value={input}
+          maxLength={MAX_QUESTION_LEN}
+          aria-label="Ask Fischer Labs"
+          placeholder="Ask anything about Fischer Labs, CamScore, or our team..."
+          onChange={e => {
+            setInput(e.target.value)
+            if (errorText) setErrorText('')
+          }}
+        />
+        <span className="afl-divider" aria-hidden="true" />
+        <button
+          type="submit"
+          className="afl-submit"
+          aria-label={streaming ? 'Stop generating' : 'Ask Fischer Labs'}
+          title={streaming ? 'Stop generating' : 'Submit question'}
+        >
+          {streaming ? (
+            <span className="afl-spinner" aria-hidden="true" />
+          ) : (
+            <ArrowRight size={18} strokeWidth={2.2} aria-hidden="true" />
+          )}
+        </button>
+      </form>
+
+      {errorText && (
+        <div className="afl-error" role="alert" style={{ marginTop: 12 }}>
+          <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+          <span>{errorText}</span>
         </div>
-      </div>
+      )}
+
+      {!hasConversation && (
+        <div className="afl-chips" role="group" aria-label="Suggested questions">
+          {STARTER_PROMPTS.map(({ label, Icon, prompt }) => (
+            <button
+              key={label}
+              type="button"
+              className="afl-chip"
+              disabled={streaming}
+              onClick={() => askQuestion(prompt)}
+            >
+              <Icon size={14} strokeWidth={2} aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
