@@ -501,17 +501,40 @@ const SCOPED_CSS = `
   flex-shrink: 0;
 }
 
-.afl-input {
+.afl-bar .afl-input,
+.afl-bar .afl-input:hover,
+.afl-bar .afl-input:focus,
+.afl-bar .afl-input:focus-visible {
   flex: 1;
   min-width: 0;
-  margin-left: 14px;
-  background: transparent;
-  border: 0;
-  outline: none;
-  color: #ffffff;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 0 0 14px !important;
+  padding: 0 !important;
+  border: 0 none transparent !important;
+  border-radius: 0 !important;
+  outline: 0 none transparent !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
   font-family: inherit;
   font-size: 15px;
   line-height: 1.4;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.afl-bar .afl-input:-webkit-autofill,
+.afl-bar .afl-input:-webkit-autofill:hover,
+.afl-bar .afl-input:-webkit-autofill:focus {
+  border: 0 none transparent !important;
+  outline: 0 none transparent !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transition: background-color 9999s ease-in-out 0s;
 }
 
 .afl-input::placeholder {
