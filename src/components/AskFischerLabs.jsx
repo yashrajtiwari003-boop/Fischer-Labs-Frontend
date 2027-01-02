@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, ArrowRight, BarChart2, Lock, Search, Users, Zap } from 'lucide-react'
-import { API_BASE, extractErrorMessage } from '../lib/api'
+import { API_BASE, extractErrorMessage, fetchWithWakeup } from '../lib/api'
 
 const STARTER_PROMPTS = [
   { label: 'What is Fischer Labs?', Icon: Zap, prompt: 'What does Fischer Labs do and what are you building right now?' },
@@ -665,6 +665,7 @@ export default function AskFischerLabs() {
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState([])
   const [streaming, setStreaming] = useState(false)
+  const [waking, setWaking] = useState(false)
   const [errorText, setErrorText] = useState('')
   const abortRef = useRef(null)
   const threadRef = useRef(null)
@@ -690,6 +691,7 @@ export default function AskFischerLabs() {
       abortRef.current = null
     }
     setStreaming(false)
+    setWaking(false)
     setMessages(prev =>
       prev.map((m, idx) =>
         idx === prev.length - 1 && m.role === 'assistant' ? { ...m, streaming: false } : m
@@ -703,6 +705,7 @@ export default function AskFischerLabs() {
       abortRef.current = null
     }
     setStreaming(false)
+    setWaking(false)
     setErrorText('')
     setMessages([])
     setInput('')
@@ -748,15 +751,19 @@ export default function AskFischerLabs() {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/api/ask`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'text/event-stream',
+      const response = await fetchWithWakeup(
+        `${API_BASE}/api/ask`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'text/event-stream',
+          },
+          body: JSON.stringify({ message: question, history }),
+          signal: controller.signal,
         },
-        body: JSON.stringify({ message: question, history }),
-        signal: controller.signal,
-      })
+        { onWake: setWaking }
+      )
 
       if (!response.ok) {
         const errJson = await response.json().catch(() => null)
@@ -851,6 +858,7 @@ export default function AskFischerLabs() {
       if (abortRef.current === controller) {
         abortRef.current = null
       }
+      setWaking(false)
       setStreaming(false)
     }
   }
@@ -910,7 +918,7 @@ export default function AskFischerLabs() {
                       </div>
                     ) : msg.streaming && !msg.text ? (
                       <span className="afl-thinking">
-                        Thinking
+                        {waking ? 'Waking up server' : 'Thinking'}
                         <span className="afl-dots" aria-hidden="true">
                           <span />
                           <span />

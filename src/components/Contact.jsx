@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { API_BASE, extractErrorMessage, extractFieldErrors } from '../lib/api'
+import { API_BASE, extractErrorMessage, extractFieldErrors, fetchWithWakeup } from '../lib/api'
 
 const fields = [
   ['name', 'Your name'],
@@ -16,6 +16,7 @@ const countWords = text => {
 function WaitlistCard() {
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
+  const [waking, setWaking] = useState(false)
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
 
@@ -25,11 +26,15 @@ function WaitlistCard() {
     setOk('')
     setBusy(true)
     try {
-      const res = await fetch(`${API_BASE}/api/waitlist`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
+      const res = await fetchWithWakeup(
+        `${API_BASE}/api/waitlist`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        },
+        { onWake: setWaking }
+      )
       const data = await res.json().catch(() => null)
       if (!res.ok) {
         setError(extractErrorMessage(data, 'Could not join the waitlist. Please try again.'))
@@ -38,8 +43,9 @@ function WaitlistCard() {
         setEmail('')
       }
     } catch {
-      setError('Could not reach the server. Please try again in a moment.')
+      setError('Server is waking up right now. Please wait a few seconds and try again.')
     } finally {
+      setWaking(false)
       setBusy(false)
     }
   }
@@ -60,7 +66,7 @@ function WaitlistCard() {
         />
         {error && <em role="alert">{error}</em>}
       </label>
-      <button className="btn" disabled={busy}>{busy ? 'Joining…' : 'Join Waitlist'}</button>
+      <button className="btn" disabled={busy}>{waking ? 'Waking server…' : busy ? 'Joining…' : 'Join Waitlist'}</button>
       {ok && <p className="ok" role="status">{ok}</p>}
     </form>
   )
@@ -72,6 +78,7 @@ export default function Contact() {
   const [formErr, setFormErr] = useState('')
   const [ok, setOk] = useState('')
   const [busy, setBusy] = useState(false)
+  const [waking, setWaking] = useState(false)
 
   const words = countWords(v.message)
 
@@ -85,15 +92,19 @@ export default function Contact() {
       ? `${v.message.trim()}\n\nCompany: ${v.company.trim()}`
       : v.message
     try {
-      const res = await fetch(`${API_BASE}/api/contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: v.name,
-          email: v.email,
-          message: msg,
-        }),
-      })
+      const res = await fetchWithWakeup(
+        `${API_BASE}/api/contact`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: v.name,
+            email: v.email,
+            message: msg,
+          }),
+        },
+        { onWake: setWaking }
+      )
       const data = await res.json().catch(() => null)
       if (!res.ok) {
         const fieldErrors = extractFieldErrors(data)
@@ -107,8 +118,9 @@ export default function Contact() {
         setV({ name: '', email: '', company: '', message: '' })
       }
     } catch {
-      setFormErr('Could not reach the server. Please try again in a moment.')
+      setFormErr('Server is waking up right now. Please wait a few seconds and try again.')
     } finally {
+      setWaking(false)
       setBusy(false)
     }
   }
@@ -143,7 +155,7 @@ export default function Contact() {
               </label>
             )
           })}
-          <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send message'}</button>
+          <button className="btn" disabled={busy}>{waking ? 'Waking server…' : busy ? 'Sending…' : 'Send message'}</button>
           {formErr && <p className="err" role="alert">{formErr}</p>}
           {ok && <p className="ok" role="status">{ok}</p>}
         </form>

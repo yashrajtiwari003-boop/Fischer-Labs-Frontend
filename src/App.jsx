@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { API_BASE } from './lib/api'
+import { wakeBackend } from './lib/api'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import GlowBackground from './components/GlowBackground'
@@ -13,7 +13,14 @@ import NewYear2027 from './components/NewYear2027'
 import AskFischerLabs from './components/AskFischerLabs'
 export default function App() {
   useEffect(() => {
-    fetch(`${API_BASE}/health`).catch(() => {})
+    wakeBackend()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        wakeBackend()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
   return (
     <>
